@@ -1,12 +1,6 @@
 name: Deploy Aman Shoe Store Image Upload Worker
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - imagekit-cloudflare-worker-setup-2026-11-29
-    paths:
-      - "cloudflare-image-worker/**"
-      - ".github/workflows/deploy-image-worker.yml"
 permissions:
   contents: read
 jobs:
