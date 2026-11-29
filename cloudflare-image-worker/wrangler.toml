@@ -1,3 +1,7 @@
 name = "aman-shoe-image-upload"
 main = "src/index.js"
 compatibility_date = "2026-11-29"
+
+[vars]
+FIREBASE_PROJECT_ID = "aman-shoe-store"
+ADMIN_UID = "SZXfcVdK2Le2g5jqbhtiNNfuGTI3"
