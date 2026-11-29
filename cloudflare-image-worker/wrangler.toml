@@ -1,0 +1,3 @@
+name = "aman-shoe-image-upload"
+main = "src/index.js"
+compatibility_date = "2026-11-29"
