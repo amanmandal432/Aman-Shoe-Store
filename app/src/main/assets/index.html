@@ -195,6 +195,15 @@ body.dark .coupon-card,body.dark .checkout-panel,body.dark .menu-list,body.dark 
 #myOrders .my-order-actions button{min-height:44px;border-radius:13px}
 @media(max-width:380px){.product-card .productphoto{height:155px}.checkout-panel{padding:15px 12px!important}}
 </style>
+
+<style id="build57-home-card-layout-fix">
+/* Fix inherited circular View Details button: keep both actions readable on narrow phones */
+.product-card .card-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px!important;align-items:stretch!important}
+.product-card .card-actions button,
+.product-card .card-actions button:last-child{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:44px!important;flex:initial!important;white-space:normal!important;overflow-wrap:anywhere!important;border-radius:11px!important;padding:9px 5px!important;font-size:clamp(11px,3vw,13px)!important;line-height:1.2!important;text-align:center!important}
+.product-card .card-actions button:last-child{background:#ffda24!important;color:#172033!important;border:1px solid #efc400!important;font-weight:800!important}
+.product-card .card-actions button:first-child{background:#edf5ff!important;color:#0755a6!important;border:1px solid #d7e7fb!important}
+</style>
 </head>
 <body>
 <div id="amanWelcomeSplash" role="status" aria-label="Welcome to Aman Shoe Store">
