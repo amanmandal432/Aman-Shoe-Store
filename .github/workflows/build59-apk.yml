@@ -1,0 +1,69 @@
+name: Build Aman Shoe Store Build59 APK
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build59-back-review-touch-fix-2026-12-02
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref_name == 'build59-back-review-touch-fix-2026-12-02'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Setup Gradle 8.9
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q gradle-8.9-bin.zip
+          echo "$PWD/gradle-8.9/bin" >> "$GITHUB_PATH"
+      - name: Validate Build59 source
+        run: |
+          set -euo pipefail
+          test -f settings.gradle
+          test -f app/src/main/assets/index.html
+          grep -q "loadAvailableCoupons" app/src/main/assets/index.html
+          grep -q "checkoutAvailableCoupons" app/src/main/assets/index.html
+          grep -q "cartAvailableCoupons" app/src/main/assets/index.html
+          grep -q "modern-review-section" app/src/main/assets/index.html
+          grep -q "selectReviewRating" app/src/main/assets/index.html
+          grep -q "amanApp:true" app/src/main/assets/index.html
+          grep -q "review-star-choice" app/src/main/assets/index.html
+          grep -q "detailRatingSummary" app/src/main/assets/index.html
+          grep -q "productDeliveryInfo" app/src/main/assets/index.html
+          grep -q "versionCode 32" app/build.gradle
+          grep -q "1.29-build59" app/build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          html=Path("app/src/main/assets/index.html").read_text()
+          scripts=[]
+          for part in html.split("<script")[1:]:
+              if ">" in part and "</script>" in part:
+                  scripts.append(part.split(">",1)[1].split("</script>",1)[0])
+          inline="\n".join(x for x in scripts if x.strip())
+          Path("/tmp/aman-build59-inline.js").write_text(inline)
+          if not inline.strip(): raise SystemExit("No inline JS")
+          PY
+          node --input-type=module --check < /tmp/aman-build59-inline.js
+      - name: Build Build59 APK
+        run: gradle --no-daemon assembleDebug
+      - name: Validate APK
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          unzip -t "$APK"
+          unzip -l "$APK" | grep -q "assets/index.html"
+          unzip -l "$APK" | grep -q "classes.dex"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aman-Shoe-Store-Build59
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
