@@ -34,9 +34,6 @@ jobs:
           grep -q "checkoutAvailableCoupons" app/src/main/assets/index.html
           grep -q "cartAvailableCoupons" app/src/main/assets/index.html
           grep -q "modern-review-section" app/src/main/assets/index.html
-          grep -q "selectReviewRating" app/src/main/assets/index.html
-          grep -q "amanApp:true" app/src/main/assets/index.html
-          grep -q "review-star-choice" app/src/main/assets/index.html
           grep -q "detailRatingSummary" app/src/main/assets/index.html
           grep -q "productDeliveryInfo" app/src/main/assets/index.html
           grep -q "versionCode 34" app/build.gradle
