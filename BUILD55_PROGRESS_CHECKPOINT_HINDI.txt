@@ -1,0 +1,12 @@
+Build55 checkpoint (2026-12-02)
+- Separate branch; Build54 branch remains untouched.
+- APK source updated: app/src/main/assets/index.html
+- Product image compression: existing canvas JPEG compression retained (approx 110 KB target per image); upload limit raised from 5 MB to 25 MB so ordinary 5–6 MB phone camera images can be selected and compressed before Firestore save. Up to 5 photos.
+- Admin coupon management section: add/edit/remove, maximum 10, discount %, optional minimum cart amount and expiry.
+- Customer coupon validation reads Firestore coupons collection and applies stored percentage to cart/checkout.
+- Admin product search: product ID/name/category/brand.
+- Admin order search: order ID/customer name/email/mobile/product; order cards have direct product edit action.
+- Version: 1.26-build55, versionCode 28.
+- APK workflow: .github/workflows/build55-apk.yml validates inline JavaScript and builds debug APK on push to this branch.
+- Before live use, Firestore rules must allow admin-only read/write to coupons collection and customer read of active coupons. Existing rules were not modified.
+- APK build and runtime testing still required; do not install until workflow succeeds.
