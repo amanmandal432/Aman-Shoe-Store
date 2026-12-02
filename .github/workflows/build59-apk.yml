@@ -39,7 +39,7 @@ jobs:
           grep -q "detailRatingSummary" app/src/main/assets/index.html
           grep -q "productDeliveryInfo" app/src/main/assets/index.html
           grep -q "versionCode 32" app/build.gradle
-          grep -q "1.29-build59" app/build.gradle
+          grep -q "1.30-build59" app/build.gradle
           python3 - <<'PY'
           from pathlib import Path
           html=Path("app/src/main/assets/index.html").read_text()
