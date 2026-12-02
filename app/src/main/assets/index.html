@@ -167,7 +167,35 @@ body.dark .coupon-card,body.dark .checkout-panel,body.dark .menu-list,body.dark 
 .size-chart-size{flex:0 0 64px!important;min-width:64px!important}
 @media(max-width:380px){.detail-color-option{width:72px!important;min-width:72px!important}.detail-size-options .choice-chip{flex-basis:54px!important;width:54px!important;min-width:54px!important;max-width:54px!important}}
 </style>
-<style id="build55FreshStyles">.admin-panel-section #adminProducts .card,.admin-panel-section #orders .card{background:#fff;border:1px solid #e6ebf2;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 3px 14px rgba(25,45,75,.05)}.admin-search{width:100%;padding:13px 14px;border:1px solid #dce4ef;border-radius:13px;background:#fff;font-size:15px;margin:10px 0}.admin-search:focus{outline:2px solid #b9d2ff;border-color:#1764d8}.coupon-admin-card{background:#fff;border:1px solid #e4eaf2;border-radius:17px;padding:14px;margin:12px 0}.coupon-admin-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.coupon-admin-row p{margin:5px 0;color:#65748a;font-size:13px}.my-order-card{background:#fff;border:1px solid #dce5f1;border-radius:17px;box-shadow:0 4px 16px rgba(11,57,117,.06);padding:14px;margin:12px 0}.my-order-top{padding-bottom:10px;border-bottom:1px solid #edf1f6}.my-order-product{padding:12px 0}.my-order-status{border-radius:20px;background:#eaf2ff;color:#0755d9;padding:6px 10px;font-size:12px;font-weight:800}.my-order-actions button{border-radius:11px}</style></head>
+<style id="build55FreshStyles">.admin-panel-section #adminProducts .card,.admin-panel-section #orders .card{background:#fff;border:1px solid #e6ebf2;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 3px 14px rgba(25,45,75,.05)}.admin-search{width:100%;padding:13px 14px;border:1px solid #dce4ef;border-radius:13px;background:#fff;font-size:15px;margin:10px 0}.admin-search:focus{outline:2px solid #b9d2ff;border-color:#1764d8}.coupon-admin-card{background:#fff;border:1px solid #e4eaf2;border-radius:17px;padding:14px;margin:12px 0}.coupon-admin-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.coupon-admin-row p{margin:5px 0;color:#65748a;font-size:13px}.my-order-card{background:#fff;border:1px solid #dce5f1;border-radius:17px;box-shadow:0 4px 16px rgba(11,57,117,.06);padding:14px;margin:12px 0}.my-order-top{padding-bottom:10px;border-bottom:1px solid #edf1f6}.my-order-product{padding:12px 0}.my-order-status{border-radius:20px;background:#eaf2ff;color:#0755d9;padding:6px 10px;font-size:12px;font-weight:800}.my-order-actions button{border-radius:11px}</style><style id="build56-reference-finish">
+/* User-approved mobile shopping reference: clean cards, secure checkout and prominent yellow action */
+#products.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product-card{border-radius:19px!important;box-shadow:0 5px 16px #172b4b12!important}
+.product-card .productphoto{height:clamp(165px,48vw,220px);border-radius:17px 17px 0 0!important;background:#f3f4f6!important}
+.product-card .productphoto img{object-fit:cover;object-position:center}
+.wishlist-float{width:40px;height:40px;font-size:21px;top:10px;right:10px;background:#ffffffed!important;color:#4b5563!important}
+.product-card .card-actions button:last-child{width:42px;max-width:42px;flex:0 0 42px;border-radius:50%!important;font-size:22px;padding:0;min-height:42px}
+.menu-page{background:#fff}
+.menu-page-heading{background:#fff!important;color:#202124!important;border-radius:0!important;border-bottom:1px solid #eceff3;padding:16px 4px!important;margin:0 0 12px!important}
+.menu-page-heading>div:first-child>span,.menu-page-heading p{color:#6b7280!important}
+.menu-page-heading h2{font-size:25px!important;color:#202124!important}
+.menu-avatar{background:#f3f4f6!important;color:#263445;border-color:#e5e7eb!important}
+.menu-list{border:0!important;border-radius:0!important;box-shadow:none!important}
+.menu-list button{min-height:62px;padding:12px 8px!important;border-bottom:1px solid #f0f1f3!important}
+.menu-icon{width:34px;height:34px;flex-basis:34px;background:#f4f6f8!important;border-radius:10px!important}
+.checkout-page{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important;background:#fafafa}
+.checkout-topbar{position:sticky;top:0;z-index:9;margin:0 -12px;padding:12px 16px 15px!important}
+.checkout-section-label{margin-top:24px!important}
+.checkout-panel{border-radius:23px!important;padding:19px 15px!important;box-shadow:0 3px 15px #10182808!important}
+.checkout-field input,.checkout-field textarea,.checkout-field select{border-radius:15px!important;background:#fff!important}
+.checkout-review-btn{position:sticky!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;z-index:12!important;min-height:58px!important;border-radius:32px!important;background:#ffbd00!important;color:#171717!important;box-shadow:0 5px 18px #d99a0038!important}
+.checkout-page #confirmFinalOrderBtn{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:12;border-radius:30px;min-height:58px;background:#ffbd00;color:#171717}
+#myOrders .my-order-card{border-radius:20px!important;border:1px solid #e6ebf1!important;box-shadow:0 5px 17px #132b4b0c!important;padding:15px!important}
+#myOrders .my-order-product img{width:94px;height:94px;object-fit:contain;border-radius:15px;background:#f3f5f8}
+#myOrders .my-order-actions button{min-height:44px;border-radius:13px}
+@media(max-width:380px){.product-card .productphoto{height:155px}.checkout-panel{padding:15px 12px!important}}
+</style>
+</head>
 <body>
 <div id="amanWelcomeSplash" role="status" aria-label="Welcome to Aman Shoe Store">
  <div class="splash-logo-wrap"><img class="splash-logo" src="aman-gold-logo.svg" alt="Aman Shoe Store logo"></div>
