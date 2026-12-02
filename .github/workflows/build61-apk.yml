@@ -1,4 +1,5 @@
 name: Build Aman Shoe Store Build61 APK
+# Triggered for the dedicated Build61 branch.
 on:
   workflow_dispatch:
   push:
