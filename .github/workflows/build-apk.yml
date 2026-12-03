@@ -20,6 +20,7 @@ on:
       - build35-category-management-final-2026-11-25
       - build36-delivery-search-branding-fix-2026-11-26
       - build37-order-review-address-2026-11-26
+      - build64-catalogue-touch-recovery-2026-12-03
   pull_request:
     branches:
       - main
