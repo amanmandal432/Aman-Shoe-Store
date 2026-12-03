@@ -442,7 +442,7 @@ function renderProducts(){
  const shop=document.getElementById("shop");if(shop)shop.classList.toggle("search-active",!!q);
  let list=products.filter(p=>(!activeCategory||categoryProducts(activeCategory).some(x=>x.id===p.id))&&(!cat||(p.category||"Shoes")===cat)&&(!brand||(p.brand||"").toLowerCase()===brand.toLowerCase())&&(!size||(p.sizes||[]).some(v=>String(v)===size))&&(!color||(p.colors||[]).some(v=>String(v).toLowerCase()===color.toLowerCase()))&&((p.name||"").toLowerCase().includes(q)||(p.category||"").toLowerCase().includes(q)||(p.brand||"").toLowerCase().includes(q)||(p.description||"").toLowerCase().includes(q)||(p.sku||"").toLowerCase().includes(q)));
  if(sort==="priceLow")list.sort((a,b)=>(Number(a.price)||0)-(Number(b.price)||0));else if(sort==="priceHigh")list.sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));else if(sort==="name")list.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
- const el=document.getElementById("products");if(el)el.innerHTML=(list.length?list.map(p=>productCardHTML(p)).join(""):"<p>No products match these filters. Clear filters or try another option.</p>")+(!productsCatalogueExpanded&&products.length===20?"<button id=\"loadFullCatalogueBtn\" class=\"admin-list-toggle\" onclick=\"loadFullCatalogue()\">Load All Products</button>":"");
+ const el=document.getElementById("products");if(el)el.innerHTML=(list.length?list.map(p=>productCardHTML(p)).join(""):"<p>No products match these filters. Clear filters or try another option.</p>");
  const label=document.getElementById("activeCategoryLabel");if(label)label.innerHTML=activeCategory?("Showing: <b>"+esc(activeCategory)+"</b> <button class='secondary' onclick='clearCategoryFilter()'>Show all</button>"):"";
  const feature=document.getElementById("homeFeatured");if(feature){const picks=list.slice().sort((a,b)=>(Number(b.rating)||0)-(Number(a.rating)||0)).slice(0,8);feature.innerHTML=picks.length?picks.map(p=>productCardHTML(p,true)).join(""):'<p class="muted">New products will appear here.</p>';}
  const latest=document.getElementById("homeLatest");if(latest){const newest=list.slice().sort((a,b)=>productDateValue(b)-productDateValue(a));if(newest.every(p=>!productDateValue(p)))newest.reverse();latest.innerHTML=newest.length?newest.slice(0,8).map(p=>productCardHTML(p,true)).join(""):"";}
@@ -720,7 +720,7 @@ function startProductsListener(){
  if(productsUnsubscribe&&productsListenerUid===listenerUid)return;
  if(productsUnsubscribe)productsUnsubscribe();
  productsListenerUid=listenerUid;
- productsUnsubscribe=db.collection("products").orderBy("createdAt","desc").limit(20).onSnapshot(s=>{
+ productsUnsubscribe=db.collection("products").onSnapshot(s=>{
   products=s.empty?fallbackProducts:s.docs.map(d=>({id:d.id,...d.data()}));renderProducts();populateBannerProductOptions();if(sharedProductId&&!sharedProductOpened){const shared=products.find(p=>p.id===sharedProductId);if(shared){sharedProductOpened=true;showProductDetails(shared.id);}else if(!s.empty){document.getElementById("shop").insertAdjacentHTML("afterbegin",'<p class="muted">Shared product may be older. Tap Load All Products to find it.</p>');}}
  },e=>{console.error("Products listener:",e);if(!products.length)products=fallbackProducts;renderProducts();});
 }
