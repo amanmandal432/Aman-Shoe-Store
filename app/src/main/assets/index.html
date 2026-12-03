@@ -654,7 +654,7 @@ function renderAdminReviews(){
  const el=document.getElementById("adminReviews"),all=window.adminReviewRows||[],shown=window.adminReviewsExpanded?all:all.slice(0,5);
  el.innerHTML=!all.length?"Abhi koi customer review nahi hai.":shown.map(r=>{
   const rating=Math.max(1,Math.min(5,Number(r.rating)||5));
-  return "<div class='card'><b>"+esc(r.name||"Customer")+"</b><p><b>Product:</b> "+esc(r.productName||"Product")+"</p><p style='color:#e5a000'>"+ "★".repeat(rating)+"☆".repeat(5-rating)+"</p><p>"+esc(r.text||"")+"</p><button class='danger' onclick=\\"deleteCustomerReview('"+esc(r.productId||"")+"','"+esc(r.id)+"','"+esc(r._reviewPath||"top")+"')\\">Delete Review</button></div>";
+  return "<div class='card'><b>"+esc(r.name||"Customer")+"</b><p><b>Product:</b> "+esc(r.productName||"Product")+"</p><p style='color:#e5a000'>"+ "★".repeat(rating)+"☆".repeat(5-rating)+"</p><p>"+esc(r.text||"")+"</p><button class='danger' onclick='deleteCustomerReview(&quot;"+esc(r.productId||"")+"&quot;,&quot;"+esc(r.id)+"&quot;,&quot;"+esc(r._reviewPath||"top")+"&quot;)'>Delete Review</button></div>";
  }).join("")+(all.length>5?"<button class='secondary' onclick='window.adminReviewsExpanded=!window.adminReviewsExpanded;renderAdminReviews()'>"+(window.adminReviewsExpanded?"Show Less":"View More ("+all.length+")")+"</button>":"");
 }
 async function deleteCustomerReview(productId,reviewId,path){
