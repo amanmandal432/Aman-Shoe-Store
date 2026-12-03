@@ -1,4 +1,4 @@
-name: Aman Shoe Store Build37 Order Review Address
+name: Aman Shoe Store Build65 Order Review Address
 
 on:
   workflow_dispatch:
@@ -21,6 +21,7 @@ on:
       - build36-delivery-search-branding-fix-2026-11-26
       - build37-order-review-address-2026-11-26
       - build64-catalogue-touch-recovery-2026-12-03
+      - build65-fast-catalogue-touch-stability-2026-12-03
   pull_request:
     branches:
       - main
@@ -80,6 +81,6 @@ jobs:
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: Aman-Shoe-Store-Build37-Verified
+          name: Aman-Shoe-Store-Build65-Verified
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
