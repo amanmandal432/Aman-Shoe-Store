@@ -660,10 +660,47 @@ function resetCouponForm(){const f=document.getElementById("couponForm");if(f)f.
 async function saveCoupon(e){e.preventDefault();if(!isStoreAdmin())return alert("Admin login required");const code=document.getElementById("couponCodeAdmin").value.trim().toUpperCase(),old=document.getElementById("couponOriginalCode").value,discount=Number(document.getElementById("couponDiscount").value),minOrder=Number(document.getElementById("couponMinOrder").value)||0,expiryDate=document.getElementById("couponExpiry").value||"";if(!/^[A-Z0-9_-]{3,20}$/.test(code)||discount<1||discount>90||minOrder<0)return alert("Coupon details check karein");try{const all=await db.collection("coupons").get();if(!old&&!all.docs.some(d=>d.id===code)&&all.size>=10)throw new Error("Maximum 10 coupons allowed");await auth.currentUser.getIdToken(true);const data={code,discount,minOrder,expiryDate,active:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};if(!old||old===code)data.createdAt=firebase.firestore.FieldValue.serverTimestamp();if(old&&old!==code)await db.collection("coupons").doc(old).delete();await db.collection("coupons").doc(code).set(data,{merge:true});document.getElementById("couponFormMsg").textContent="Coupon saved successfully";resetCouponForm();await loadAdminCoupons();}catch(err){document.getElementById("couponFormMsg").textContent="Save error ["+(err.code||"unknown")+"]: "+err.message+" · Admin UID match: "+(auth.currentUser&&auth.currentUser.uid===ADMIN_UID?"YES":"NO")+". Check published Rules on project aman-shoe-store.";console.error("Coupon save diagnostic",{code:err.code,message:err.message,adminUidMatch:!!(auth.currentUser&&auth.currentUser.uid===ADMIN_UID),project:firebase.app().options.projectId});}}
 async function loadAdminCoupons(){const el=document.getElementById("adminCoupons");if(!el)return;try{await auth.currentUser.getIdToken(true);const snap=await db.collection("coupons").get(),count=document.getElementById("couponCount");if(count)count.textContent="("+snap.size+"/10)";el.innerHTML=snap.empty?"No coupons added yet":snap.docs.map(d=>{const c=d.data();return "<div class='coupon-admin-card'><div class='coupon-admin-row'><b>"+esc(d.id)+" · "+Number(c.discount||0)+"% OFF</b><span>"+(c.active===false?"Inactive":"Active")+"</span></div><p>Minimum ₹"+Number(c.minOrder||0)+" · "+(c.expiryDate?"Expiry "+esc(c.expiryDate):"No expiry")+"</p><div class='coupon-admin-row'><button type='button' onclick='editCoupon(\""+d.id+"\")'>Edit</button><button type='button' class='danger' onclick='deleteCoupon(\""+d.id+"\")'>Remove</button></div></div>";}).join("");}catch(e){el.textContent="Coupon load error ["+(e.code||"unknown")+"]: "+e.message+" · Admin UID match: "+(auth.currentUser&&auth.currentUser.uid===ADMIN_UID?"YES":"NO");console.error("Coupon load diagnostic",e);}}
 async function editCoupon(code){const d=await db.collection("coupons").doc(code).get();if(!d.exists)return;const c=d.data();document.getElementById("couponOriginalCode").value=code;document.getElementById("couponCodeAdmin").value=code;document.getElementById("couponDiscount").value=c.discount||10;document.getElementById("couponMinOrder").value=c.minOrder||0;document.getElementById("couponExpiry").value=c.expiryDate||"";document.getElementById("couponFormMsg").textContent="Editing "+code+" — changes ko Save Coupon karein.";}
-async function deleteCoupon(code){if(!isStoreAdmin()||!coasync function loadAdminReviews(){const el=document.getElementById("adminReviews");if(!el)return;if(!isStoreAdmin()){el.textContent="Admin Firebase login required.";return;}el.textContent="Reviews loading...";try{const [ps,rs]=await Promise.all([db.collection("products").get(),db.collection("reviews").get()]);const names={};ps.docs.forEach(pd=>names[pd.id]=pd.data().name||"Product");let all=rs.docs.map(rd=>({id:rd.id,_reviewPath:"top",...(rd.data()||{})}));await Promise.all(ps.docs.map(async pd=>{const snap=await db.collection("products").doc(pd.id).collection("reviews").get();snap.docs.forEach(rd=>all.push({id:rd.id,_reviewPath:"nested",productId:pd.id,...rd.data()}));}));const unique=new Map();all.forEach(r=>unique.set(r._reviewPath+":"+r.id,{...r,productName:names[r.productId]||"Product"}));all=[...unique.values()];all.sort((x,y)=>{const at=x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0,bt=y.createdAt&&y.createdAt.toMillis?y.createdAt.toMillis():0;return bt-at;});window.adminReviewRows=all;window.adminReviewsExpanded=false;renderAdminReviews();}catch(e){el.textContent="Reviews load error: "+e.message;}}
-edAt.toMillis?a.createdAt.toMillis():0,bt=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;return bt-at;});window.adminReviewRows=all;window.adminReviewsExpanded=false;renderAdminReviews();}catch(e){el.textContent="Reviews load error: "+e.message;}}
-function renderAdminReviews(){const el=document.getElementById("adminReviews"),all=window.adminReviewRows||[],shown=window.adminReviewsExpanded?all:all.slice(0,5);el.innerHTML=!all.length?"Abhi koi customer review nahi hai.":shown.map(r=>{const rating=Math.max(1,Math.min(5,Number(r.rating)||5));return "<div class='card'><b>"+esc(r.name||"Customer")+"</b><p><b>Product:</b> "+esc(r.productName)+"</p><p style='color:#e5a000'>"+ "★".repeat(rating)+"☆".repeat(5-rating)+"</p><p>"+esc(r.text||"")+"</p><button class='danger' onclick=\"deleteCustomerReview('"+esc(r.productId)+"','"+esc(r.id)+"','"+esc(r._reviewPath||"top")+"')\">Deasync function deleteCustomerReview(productId,reviewId,path){if(!isStoreAdmin())return alert("Admin login required.");if(!confirm("Is customer review ko delete karna hai?"))return;try{if(path==="nested")await db.collection("products").doc(productId).collection("reviews").doc(reviewId).delete();else await db.collection("reviews").doc(reviewId).delete();await loadAdminReviews();alert("Review deleted.");}catch(e){alert("Delete error: "+e.message);}}
-d.");if(!confirm("Is customer review ko delete karna hai?"))return;try{await db.collection("products").doc(productId).collection("reviews").doc(reviewId).delete();await loadAdminReviews();alert("Review deleted.");}catch(e){alert("Delete error: "+e.message);}}
+async function deleteCoupon(code){
+ if(!isStoreAdmin()||!confirm("Coupon "+code+" remove karna hai?"))return;
+ try{await db.collection("coupons").doc(code).delete();await loadAdminCoupons();}
+ catch(e){alert("Coupon remove error: "+e.message);}
+}
+document.getElementById("couponForm").addEventListener("submit",saveCoupon);
+async function loadAdminReviews(){
+ const el=document.getElementById("adminReviews");if(!el)return;
+ if(!isStoreAdmin()){el.textContent="Admin Firebase login required.";return;}
+ el.textContent="Reviews loading...";
+ try{
+  const [ps,top]=await Promise.all([db.collection("products").get(),db.collection("reviews").get()]);
+  const names={};ps.docs.forEach(pd=>names[pd.id]=pd.data().name||"Product");
+  let all=top.docs.map(rd=>({id:rd.id,_reviewPath:"top",...(rd.data()||{})}));
+  await Promise.all(ps.docs.map(async pd=>{
+   const snap=await db.collection("products").doc(pd.id).collection("reviews").get();
+   snap.docs.forEach(rd=>all.push({id:rd.id,_reviewPath:"nested",productId:pd.id,...(rd.data()||{})}));
+  }));
+  const unique=new Map();
+  all.forEach(r=>unique.set(r._reviewPath+":"+r.id,{...r,productName:names[r.productId]||"Product"}));
+  all=[...unique.values()];
+  all.sort((x,y)=>{const at=x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0,bt=y.createdAt&&y.createdAt.toMillis?y.createdAt.toMillis():0;return bt-at;});
+  window.adminReviewRows=all;window.adminReviewsExpanded=false;renderAdminReviews();
+ }catch(e){el.textContent="Reviews load error: "+e.message;}
+}
+function renderAdminReviews(){
+ const el=document.getElementById("adminReviews"),all=window.adminReviewRows||[],shown=window.adminReviewsExpanded?all:all.slice(0,5);
+ el.innerHTML=!all.length?"Abhi koi customer review nahi hai.":shown.map(r=>{
+  const rating=Math.max(1,Math.min(5,Number(r.rating)||5));
+  return "<div class='card'><b>"+esc(r.name||"Customer")+"</b><p><b>Product:</b> "+esc(r.productName||"Product")+"</p><p style='color:#e5a000'>"+ "★".repeat(rating)+"☆".repeat(5-rating)+"</p><p>"+esc(r.text||"")+"</p><button class='danger' onclick=\\"deleteCustomerReview('"+esc(r.productId||"")+"','"+esc(r.id)+"','"+esc(r._reviewPath||"top")+"')\\">Delete Review</button></div>";
+ }).join("")+(all.length>5?"<button class='secondary' onclick='window.adminReviewsExpanded=!window.adminReviewsExpanded;renderAdminReviews()'>"+(window.adminReviewsExpanded?"Show Less":"View More ("+all.length+")")+"</button>":"");
+}
+async function deleteCustomerReview(productId,reviewId,path){
+ if(!isStoreAdmin())return alert("Admin login required.");
+ if(!confirm("Is customer review ko delete karna hai?"))return;
+ try{
+  if(path==="nested")await db.collection("products").doc(productId).collection("reviews").doc(reviewId).delete();
+  else await db.collection("reviews").doc(reviewId).delete();
+  await loadAdminReviews();alert("Review deleted.");
+ }catch(e){alert("Delete error: "+e.message);}
+}
 async function loadOrders(){
  const el=document.getElementById("orders");if(!db){el.textContent="Firebase config set nahi hai.";return}
  if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){el.textContent="Admin Firebase login required.";return}
