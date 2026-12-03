@@ -220,42 +220,7 @@ body.dark .available-coupon-item,body.dark .review-form-card,body.dark .review-i
 function headerLogout(){try{if(typeof isStoreAdmin==="function"&&isStoreAdmin())return adminLogout();if(typeof customerUser!=="undefined"&&customerUser)return customerLogout();if(auth&&auth.currentUser)return auth.signOut().then(()=>{showSection("account");});showSection("account");}catch(e){console.error("Logout:",e);alert("Logout nahi ho paya: "+(e.message||e));}}
 document.addEventListener("click",function(event){const nav=event.target&&event.target.closest?event.target.closest(".bottomnav button[data-section]"):null;if(!nav)return;event.preventDefault();event.stopPropagation();event.stopPropagation();const section=nav.dataset.section;if(section==="wishlist")showWishlist();else showSection(section);},true);
 
-/* Android WebView fallback: replay a tap only when WebView failed to emit its native click. */
-(function(){
- let down=null,lastClickTarget=null,lastClickAt=0,replayTarget=null,replayAt=0,replaying=false;
- function actionable(node){
-  if(!node||node.nodeType!==1)return null;
-  return node.closest('button,a,[role="button"],[onclick],[data-admin-target],[data-admin-action],label,summary');
- }
- document.addEventListener('click',function(e){
-  const a=actionable(e.target);if(!a)return;
-  if(replaying){lastClickTarget=a;lastClickAt=Date.now();return;}
-  if(replayTarget===a&&Date.now()-replayAt<900){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();return;}
-  lastClickTarget=a;lastClickAt=Date.now();
- },true);
- document.addEventListener('touchstart',function(e){
-  const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
-  down={target:actionable(e.target),x:t.clientX,y:t.clientY,time:Date.now(),moved:false};
- },{capture:true,passive:true});
- document.addEventListener('touchmove',function(e){
-  if(!down)return;const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
-  if(Math.abs(t.clientX-down.x)>18||Math.abs(t.clientY-down.y)>18)down.moved=true;
- },{capture:true,passive:true});
- document.addEventListener('touchcancel',function(){down=null;},{capture:true,passive:true});
- document.addEventListener('touchend',function(e){
-  const d=down;down=null;if(!d||d.moved||!d.target)return;
-  const t=e.changedTouches&&e.changedTouches[0];if(t&&(Math.abs(t.clientX-d.x)>18||Math.abs(t.clientY-d.y)>18))return;
-  const target=actionable(e.target)||d.target;if(!target||!target.isConnected)return;
-  window.setTimeout(function(){
-   if(!target.isConnected)return;
-   if(lastClickTarget===target&&lastClickAt>=d.time)return;
-   replayTarget=target;replayAt=Date.now();replaying=true;
-   try{target.click();}catch(err){console.warn('Touch fallback:',err);}
-   replaying=false;
-  },450);
- },{capture:true,passive:true});
- window.__amanTouchFallbackReady=true;
-})();
+/* Native WebView click events are used directly; delayed synthetic tap replay removed. */
 </script>
 
 <header><div class="brandline"><div class="brandlogo" aria-label="Aman Shoe Store logo"><img src="aman-gold-logo.svg" alt="Aman Shoe Store" style="width:100%;height:100%;object-fit:cover;border-radius:16px"></div><div><div class="brandname">Aman <span>Shoe Store</span></div><div class="brandtag">Step Ahead With Style...</div></div><div class="topactions"><button type="button" aria-label="More options" onclick="showSection('more')">☰</button><button type="button" aria-label="Logout" class="header-logout" onclick="headerLogout()">↪</button><button type="button" aria-label="Cart" onclick="showSection('cart')">🛒<span class="bubble" id="cartBadge">0</span></button></div></div><div class="searchbox"><span>⌕</span><input id="search" placeholder="Search for shoes, slippers..." oninput="renderProducts()"><span>⌄</span></div></header>
@@ -715,13 +680,18 @@ function openOrderProduct(id){if(!isStoreAdmin())return;editProduct(id);}
 let productsCatalogueExpanded=false;
 function startProductsListener(){
  if(!db)return;
- // Product images are embedded in Firestore documents; load a small first page for a fast Home screen.
  const listenerUid=auth&&auth.currentUser?auth.currentUser.uid:"signed-out";
  if(productsUnsubscribe&&productsListenerUid===listenerUid)return;
  if(productsUnsubscribe)productsUnsubscribe();
  productsListenerUid=listenerUid;
- productsUnsubscribe=db.collection("products").orderBy("createdAt","desc").limit(20).onSnapshot(s=>{
-  products=s.empty?fallbackProducts:s.docs.map(d=>({id:d.id,...d.data()}));renderProducts();populateBannerProductOptions();if(sharedProductId&&!sharedProductOpened){const shared=products.find(p=>p.id===sharedProductId);if(shared){sharedProductOpened=true;showProductDetails(shared.id);}else if(!s.empty){document.getElementById("shop").insertAdjacentHTML("afterbegin",'<p class="muted">Shared product may be older. Tap Load All Products to find it.</p>');}}
+ // Do not orderBy createdAt: legacy products without that field are silently excluded by Firestore.
+ // Sort locally so old products remain visible and newest records stay first.
+ productsUnsubscribe=db.collection("products").onSnapshot(s=>{
+  products=s.docs.map(d=>({id:d.id,...d.data()}));
+  products.sort((a,b)=>productDateValue(b)-productDateValue(a));
+  if(!products.length)products=fallbackProducts;
+  renderProducts();populateBannerProductOptions();
+  if(sharedProductId&&!sharedProductOpened){const shared=products.find(p=>p.id===sharedProductId);if(shared){sharedProductOpened=true;showProductDetails(shared.id);}}
  },e=>{console.error("Products listener:",e);if(!products.length)products=fallbackProducts;renderProducts();});
 }
 async function loadFullCatalogue(){
@@ -785,8 +755,8 @@ document.getElementById("productForm").addEventListener("submit",async e=>{
 });
 async function loadAdminProducts(){
  const el=document.getElementById("adminProducts");if(!el)return;if(!isStoreAdmin()){el.textContent="Admin login required";return}el.textContent="Products loading...";
- try{const snap=await db.collection("products").orderBy("createdAt","desc").get();if(snap.empty){el.innerHTML="<p>Abhi Firebase mein koi uploaded product nahi hai. Upar form se pehla product add karein.</p>";return}
-  const q=(document.getElementById("adminProductSearch")?.value||"").trim().toLowerCase(),docs=snap.docs.filter(d=>{const p=d.data();return [d.id,p.name,p.category,p.brand].some(v=>String(v||"").toLowerCase().includes(q));}),visible=q?docs:(adminProductsExpanded?docs:snap.docs.slice(0,2));const topToggle=document.getElementById("productsTopToggle");if(topToggle){topToggle.textContent=adminProductsExpanded?"Show Less Products":"View All Products ("+snap.size+")";topToggle.style.display=q?"none":"";}
+ try{const snap=await db.collection("products").get();if(snap.empty){el.innerHTML="<p>Abhi Firebase mein koi uploaded product nahi hai. Upar form se pehla product add karein.</p>";return}
+  const q=(document.getElementById("adminProductSearch")?.value||"").trim().toLowerCase(),docs=snap.docs.slice().sort((a,b)=>productDateValue(b.data())-productDateValue(a.data())).filter(d=>{const p=d.data();return [d.id,p.name,p.category,p.brand].some(v=>String(v||"").toLowerCase().includes(q));}),visible=q?docs:(adminProductsExpanded?docs:snap.docs.slice(0,2));const topToggle=document.getElementById("productsTopToggle");if(topToggle){topToggle.textContent=adminProductsExpanded?"Show Less Products":"View All Products ("+snap.size+")";topToggle.style.display=q?"none":"";}
   el.innerHTML=!docs.length?"No matching product found.":visible.map(d=>{const p=d.data();return "<div class=\"card\"><img class=\"product-thumb\" src=\""+esc(p.image||"")+"\" alt=\"\"> <b>"+esc(p.name||"")+"</b><p>"+esc(p.category||"Shoes")+" • "+esc(p.brand||"Brand not set")+" • ₹"+(Number(p.price)||0)+" • Size-wise prices: "+esc(formatVariantPrices(p.sizePrices)||"Default price for all sizes")+" • Stock "+(Number(p.stock)||0)+"</p><p>Sizes: "+esc((p.sizes||[]).join(", "))+" | Colours: "+esc((p.colors||[]).join(", "))+"</p><button data-id=\""+d.id+"\" onclick=\"editProduct(this.dataset.id)\">Edit</button> <button class=\"danger\" data-id=\""+d.id+"\" onclick=\"deleteProduct(this.dataset.id)\">Delete</button></div>";}).join("")+"<p class=\"admin-list-summary\">Showing "+visible.length+" matching product(s)</p>"+(!q&&snap.size>2?"<button class=\"admin-list-toggle\" onclick=\"toggleAdminList(&quot;products&quot;)\">"+(adminProductsExpanded?"Show Less":"View All Products ("+snap.size+")")+"</button>":"");
  }catch(e){el.textContent="Products load error: "+e.message}
 }
